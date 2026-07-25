@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoWatch</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+    <div class="logo">🚀 CryptoWatch</div>
+    <div class="nav-links">
+        <a href="#prices">Live Prices</a>
+        <a href="#register">Register</a>
+        <a href="#watchlist">Watchlist</a>
+        <a href="#alerts">Alerts</a>
+    </div>
+</nav>
+
+<!-- Live Prices Section -->
+<section id="prices">
+    <h2>Live Crypto Prices</h2>
+    <div class="card-container" id="priceCards">
+        <p>Loading prices...</p>
+    </div>
+    <button onclick="fetchPrices()">🔄 Refresh Prices</button>
+</section>
+
+<!-- Register Section -->
+<section id="register">
+    <h2>Register User</h2>
+    <div class="form-box">
+        <input type="text" id="regName" placeholder="Your Name">
+        <input type="email" id="regEmail" placeholder="Your Email">
+        <button onclick="registerUser()">Register</button>
+        <p id="regMessage"></p>
+    </div>
+</section>
+
+<!-- Watchlist Section -->
+<section id="watchlist">
+    <h2>My Watchlist</h2>
+    <div class="form-box">
+        <input type="number" id="watchUserId" placeholder="Your User ID">
+        <input type="text" id="cryptoId" placeholder="Crypto ID (e.g. bitcoin)">
+        <input type="text" id="cryptoName" placeholder="Crypto Name (e.g. Bitcoin)">
+        <input type="number" id="threshold" placeholder="Alert Threshold %" step="0.01">
+        <button onclick="addToWatchlist()">Add to Watchlist</button>
+    </div>
+    <div class="form-box" style="margin-top:20px">
+        <input type="number" id="viewUserId" placeholder="User ID to view watchlist">
+        <button onclick="viewWatchlist()">View Watchlist</button>
+    </div>
+    <div id="watchlistData"></div>
+</section>
+
+<!-- Price History Section -->
+<section id="history">
+    <h2>Price History</h2>
+    <div class="form-box">
+        <input type="text" id="historyCryptoId" placeholder="Crypto ID (e.g. bitcoin)">
+        <button onclick="viewHistory()">View History</button>
+    </div>
+    <div id="historyData"></div>
+</section>
+
+<!-- Alerts Section -->
+<section id="alerts">
+    <h2>My Alerts</h2>
+    <div class="form-box">
+        <input type="number" id="alertUserId" placeholder="Your User ID">
+        <button onclick="viewAlerts()">View Alerts</button>
+    </div>
+    <div id="alertData"></div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
