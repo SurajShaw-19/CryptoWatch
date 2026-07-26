@@ -3,13 +3,19 @@ const BASE_URL = 'http://localhost:8080';
 // Fetch and display live prices
 async function fetchPrices() {
     document.getElementById('priceCards').innerHTML = '<p>Loading...</p>';
-    await fetch(`${BASE_URL}/api/crypto/fetch`);
+    const token = localStorage.getItem('token');
+
+    await fetch(`${BASE_URL}/api/crypto/fetch`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
 
     const cryptos = ['bitcoin', 'ethereum', 'dogecoin'];
     let html = '';
 
     for (let crypto of cryptos) {
-        const res = await fetch(`${BASE_URL}/api/crypto/history/${crypto}`);
+        const res = await fetch(`${BASE_URL}/api/crypto/history/${crypto}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
         const data = await res.json();
         if (data.length > 0) {
             html += `
@@ -105,23 +111,34 @@ async function removeFromWatchlist(id) {
 }
 
 // View price history
+let priceChartInstance = null;
+
 async function viewHistory() {
     const cryptoId = document.getElementById('historyCryptoId').value;
-    const res = await fetch(`${BASE_URL}/api/crypto/history/${cryptoId}`);
+
+    if (!cryptoId) {
+        alert('Please enter a crypto ID');
+        return;
+    }
+
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${BASE_URL}/api/crypto/history/${cryptoId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
     const data = await res.json();
 
-    if (data.length === 0) {
+    if (!data || data.length === 0) {
         document.getElementById('historyData').innerHTML = '<p>No history found</p>';
         return;
     }
 
+    // Show table — last 10 records
     let html = `<table>
         <tr>
             <th>Price (USD)</th>
             <th>Fetched At</th>
         </tr>`;
-
-    data.slice(0, 20).forEach(item => {
+    data.slice(0, 10).forEach(item => {
         html += `<tr>
             <td>$${item.price.toLocaleString()}</td>
             <td>${new Date(item.fetchedAt).toLocaleString()}</td>
@@ -129,6 +146,55 @@ async function viewHistory() {
     });
     html += '</table>';
     document.getElementById('historyData').innerHTML = html;
+
+    // Build chart data — reverse so oldest first
+    const chartData = data.slice(0, 20).reverse();
+    const labels = chartData.map(item =>
+        new Date(item.fetchedAt).toLocaleTimeString()
+    );
+    const prices = chartData.map(item => item.price);
+
+    // Destroy old chart if exists
+    if (priceChartInstance) {
+        priceChartInstance.destroy();
+    }
+
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    priceChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: cryptoId.toUpperCase() + ' Price (USD)',
+                data: prices,
+                borderColor: '#00d4ff',
+                backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                borderWidth: 2,
+                pointBackgroundColor: '#00d4ff',
+                pointRadius: 4,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: { color: '#ffffff' }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#888' },
+                    grid: { color: '#333' }
+                },
+                y: {
+                    ticks: { color: '#888' },
+                    grid: { color: '#333' }
+                }
+            }
+        }
+    });
 }
 
 // View alerts

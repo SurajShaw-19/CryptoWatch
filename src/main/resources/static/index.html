@@ -56,6 +56,7 @@
 </section>
 
 <!-- Price History Section -->
+<!-- Price History Section -->
 <section id="history">
     <h2>Price History</h2>
     <div class="form-box">
@@ -63,6 +64,9 @@
         <button onclick="viewHistory()">View History</button>
     </div>
     <div id="historyData"></div>
+    <div class="chart-container">
+        <canvas id="priceChart"></canvas>
+    </div>
 </section>
 
 <!-- Alerts Section -->
@@ -74,7 +78,7 @@
     </div>
     <div id="alertData"></div>
 </section>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
