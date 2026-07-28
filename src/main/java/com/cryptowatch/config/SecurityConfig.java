@@ -30,8 +30,23 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/", "/index.html", "/style.css", "/app.js").permitAll()
-
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/auth.html",
+                                "/dashboard.html",
+                                "/explore.html",
+                                "/coin.html",
+                                "/style.css",
+                                "/auth.css",
+                                "/dashboard.css",
+                                "/app.js",
+                                "/auth.js",
+                                "/dashboard.js",
+                                "/explore.js",
+                                "/coin.js",
+                                "/favicon.ico"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter,

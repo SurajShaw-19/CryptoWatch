@@ -23,6 +23,22 @@ public class AuthService {
     @Autowired
     private JwtService jwtService;
 
+
+    public String resetPassword(String email, String newPassword) {
+
+        User user = userRepository.findByEmail(email);
+
+        if (user == null) {
+            throw new ResourceNotFoundException("User not found");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+
+        userRepository.save(user);
+
+        return "Password updated successfully";
+    }
+
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.findByEmail(request.getEmail()) != null) {
             throw new DuplicateEmailException("Email already registered");

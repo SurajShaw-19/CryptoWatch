@@ -1,10 +1,12 @@
 package com.cryptowatch.controller;
 
+import com.cryptowatch.dto.WatchlistResponse;
 import com.cryptowatch.model.Watchlist;
 import com.cryptowatch.service.WatchlistService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/watchlist")
@@ -18,9 +20,10 @@ public class WatchlistController {
         return watchlistService.addToWatchlist(watchlist);
     }
 
-    @GetMapping("/{userId}")
-    public List<Watchlist> getWatchlist(@PathVariable Long userId) {
-        return watchlistService.getWatchlistByUser(userId);
+    @GetMapping
+    public List<WatchlistResponse> getWatchlist(Principal principal) {
+
+        return watchlistService.getWatchlistByEmail(principal.getName());
     }
 
     @DeleteMapping("/{id}")
