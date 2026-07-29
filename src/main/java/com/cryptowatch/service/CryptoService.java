@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import com.cryptowatch.model.AlertLog;
@@ -31,15 +33,17 @@ public class CryptoService {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
+
+
+
+
     public void fetchAndStorePrices() {
         List<Watchlist> allWatchlist = watchlistRepository.findAll();
-        if (allWatchlist.isEmpty()) return;
+        if(allWatchlist == null){
+            return;
+        }
 
-        String ids = allWatchlist.stream()
-                .map(Watchlist::getCryptoId)
-                .distinct()
-                .reduce((a, b) -> a + "," + b)
-                .orElse("");
+        String ids = "bitcoin,ethereum,solana,binancecoin,ripple,dogecoin";
 
         String url = "https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=usd";
 
@@ -120,5 +124,28 @@ public class CryptoService {
 
     public List<PriceHistory> getPriceHistory(String cryptoId) {
         return priceHistoryRepository.findByCryptoIdOrderByFetchedAtDesc(cryptoId);
+    }
+    public List<PriceHistory> getLatestPrices() {
+
+        List<String> coins = List.of(
+                "bitcoin",
+                "ethereum",
+                "solana",
+                "binancecoin"
+        );
+
+        List<PriceHistory> latestPrices = new ArrayList<>();
+
+        for (String coin : coins) {
+
+            PriceHistory latest =
+                    priceHistoryRepository.findTopByCryptoIdOrderByFetchedAtDesc(coin);
+
+            if (latest != null) {
+                latestPrices.add(latest);
+            }
+        }
+
+        return latestPrices;
     }
 }

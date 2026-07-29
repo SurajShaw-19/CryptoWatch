@@ -19,6 +19,13 @@ public class CryptoController {
         return "Prices fetched and stored successfully";
     }
 
+    @GetMapping("/latest")
+    public List<PriceHistory> getLatestPrices() {
+        return cryptoService.getLatestPrices();
+    }
+
+
+
     @GetMapping("/history/{cryptoId}")
     public List<PriceHistory> getHistory(@PathVariable String cryptoId) {
         return cryptoService.getPriceHistory(cryptoId);
